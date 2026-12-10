@@ -1,8 +1,6 @@
 name: Compilar menu
 on:
   workflow_dispatch:
-  push:
-    branches: [ master, main ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,12 +10,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
       - name: Aceptar licencias Android
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
       - name: Compilar
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: menu-apk
